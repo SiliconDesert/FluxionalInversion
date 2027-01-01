@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Fluxional Inversion"
+type: software
+authors:
+  - family-names: "Schultz"
+    given-names: "Devin"
+repository-code: "https://github.com/SiliconDesert/FluxionalInversion"

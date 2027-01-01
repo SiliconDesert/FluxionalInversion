@@ -1,0 +1,36 @@
+name: Lean Certification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Lean build and axiom audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Lean project
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
+          use-mathlib-cache: true
+
+      - name: Axiom audit
+        run: lake env lean AxiomAudit.lean
+
+      - name: Reject unfinished proofs
+        run: |
+          if grep -RInE \
+            --include='*.lean' \
+            '\bsorry\b|\badmit\b|sorryAx' \
+            FluxionalInversion FluxionalInversion.lean; then
+            echo "Unfinished proof marker found."
+            exit 1
+          fi

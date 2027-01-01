@@ -1,0 +1,18 @@
+import FluxionalInversion
+
+#print axioms FluxionalInversion.descent_implies_fluxional_inversion
+#print axioms FluxionalInversion.arbitrarily_large_realizer
+#print axioms FluxionalInversion.eventually_periodic_code_negative_rational
+#print axioms FluxionalInversion.no_positive_eventually_periodic_itinerary
+#print axioms FluxionalInversion.all_branch_iterate_identity
+#print axioms FluxionalInversion.cycle_identity
+#print axioms FluxionalInversion.positive_cycle_valuation
+#print axioms FluxionalInversion.crossing_minimum_bound
+#print axioms FluxionalInversion.orbit_crossing_minimum_bound
+#print axioms FluxionalInversion.nondescending_dichotomy
+#print axioms FluxionalInversion.not_fdc_cases
+#print axioms FluxionalInversion.first_crossing_exists
+#print axioms FluxionalInversion.B_growth_bound
+#print axioms FluxionalInversion.cycle_max_le
+#print axioms FluxionalInversion.cycle_exponent_bound
+#print axioms FluxionalInversion.cycle_exponent_le_17

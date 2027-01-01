@@ -18,3 +18,5 @@ import FluxionalInversion.FrequencyDescent
 import FluxionalInversion.RefinedDescent
 
 import FluxionalInversion.FiniteMemory
+
+import FluxionalInversion.CertificateEquivalence

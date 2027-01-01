@@ -38,3 +38,19 @@ import FluxionalInversion
 
 #print axioms FluxionalInversion.E_residue_fixed
 #print axioms FluxionalInversion.no_finite_memory_potential
+
+#print axioms FluxionalInversion.thirtyfive_fortyeight_domination
+#print axioms FluxionalInversion.B_one_eq
+#print axioms FluxionalInversion.stepK_one
+#print axioms FluxionalInversion.stepL_one
+#print axioms FluxionalInversion.refProd_after_reaches_one
+#print axioms FluxionalInversion.sumD_after_reaches_one
+#print axioms FluxionalInversion.descent_implies_refined_universal_certificate
+#print axioms FluxionalInversion.refined_universal_certificate_implies_descent
+#print axioms FluxionalInversion.refined_universal_certificate_iff_descent
+
+#print axioms FluxionalInversion.orbitStepWeight_one
+#print axioms FluxionalInversion.orbitWeightProduct_after_reaches_one
+#print axioms FluxionalInversion.coarse_universal_certificate_implies_descent
+#print axioms FluxionalInversion.descent_implies_coarse_universal_certificate
+#print axioms FluxionalInversion.coarse_universal_certificate_iff_descent

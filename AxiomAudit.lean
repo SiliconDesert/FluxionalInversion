@@ -16,3 +16,16 @@ import FluxionalInversion
 #print axioms FluxionalInversion.cycle_max_le
 #print axioms FluxionalInversion.cycle_exponent_bound
 #print axioms FluxionalInversion.cycle_exponent_le_17
+
+#print axioms FluxionalInversion.step_bound_d2
+#print axioms FluxionalInversion.step_bound_d3
+#print axioms FluxionalInversion.step_bound_dge4
+#print axioms FluxionalInversion.step_weight_bound
+#print axioms FluxionalInversion.orbitD_ge_two
+#print axioms FluxionalInversion.orbitC_lt_halfPowD
+#print axioms FluxionalInversion.orbit_step_weight_bound
+#print axioms FluxionalInversion.orbit_weight_product_bound
+#print axioms FluxionalInversion.orbit_weight_product_bound_strict
+#print axioms FluxionalInversion.orbit_descent_of_weightProduct_le
+#print axioms FluxionalInversion.orbit_weightProduct_gt_of_nondescending
+#print axioms FluxionalInversion.nondescending_orbit_frequency_bound

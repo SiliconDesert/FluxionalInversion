@@ -16,3 +16,5 @@ import FluxionalInversion.CycleCap
 import FluxionalInversion.FrequencyDescent
 
 import FluxionalInversion.RefinedDescent
+
+import FluxionalInversion.FiniteMemory

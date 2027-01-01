@@ -35,3 +35,6 @@ import FluxionalInversion
 #print axioms FluxionalInversion.refined_prod_strict
 #print axioms FluxionalInversion.refined_descent
 #print axioms FluxionalInversion.refined_frequency_bound
+
+#print axioms FluxionalInversion.E_residue_fixed
+#print axioms FluxionalInversion.no_finite_memory_potential

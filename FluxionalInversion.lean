@@ -14,3 +14,5 @@ import FluxionalInversion.Dichotomy
 import FluxionalInversion.CycleCap
 
 import FluxionalInversion.FrequencyDescent
+
+import FluxionalInversion.RefinedDescent

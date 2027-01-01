@@ -29,3 +29,9 @@ import FluxionalInversion
 #print axioms FluxionalInversion.orbit_descent_of_weightProduct_le
 #print axioms FluxionalInversion.orbit_weightProduct_gt_of_nondescending
 #print axioms FluxionalInversion.nondescending_orbit_frequency_bound
+
+#print axioms FluxionalInversion.refined_step
+#print axioms FluxionalInversion.refined_prod_bound
+#print axioms FluxionalInversion.refined_prod_strict
+#print axioms FluxionalInversion.refined_descent
+#print axioms FluxionalInversion.refined_frequency_bound

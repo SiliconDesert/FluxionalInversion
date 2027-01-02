@@ -20,3 +20,4 @@ import FluxionalInversion.RefinedDescent
 import FluxionalInversion.FiniteMemory
 
 import FluxionalInversion.CertificateEquivalence
+import FluxionalInversion.RepellerIdentities

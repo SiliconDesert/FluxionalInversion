@@ -3,6 +3,7 @@ name: Lean Certification
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,15 +23,19 @@ jobs:
           build: true
           use-mathlib-cache: true
 
-      - name: Axiom audit
+      # Fails (non-zero exit) if ANY declaration in any FluxionalInversion.*
+      # module, private helpers included, depends on an axiom other than
+      # propext, Classical.choice, Quot.sound.  Catches sorryAx, native_decide
+      # (Lean.ofReduceBool) and user-declared axioms.
+      - name: Project-wide axiom audit
         run: lake env lean AxiomAudit.lean
 
-      - name: Reject unfinished proofs
+      - name: Reject unfinished or untrusted proof markers
         run: |
           if grep -RInE \
             --include='*.lean' \
-            '\bsorry\b|\badmit\b|sorryAx' \
+            '\bsorry\b|\badmit\b|sorryAx|\bnative_decide\b|^\s*(private |protected )?axiom\b|\bunsafe\b|implemented_by|@\[extern' \
             FluxionalInversion FluxionalInversion.lean; then
-            echo "Unfinished proof marker found."
+            echo "Unfinished or untrusted proof marker found."
             exit 1
           fi

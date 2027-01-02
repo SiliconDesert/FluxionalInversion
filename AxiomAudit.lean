@@ -1,56 +1,34 @@
 import FluxionalInversion
+import Lean
 
-#print axioms FluxionalInversion.descent_implies_fluxional_inversion
-#print axioms FluxionalInversion.arbitrarily_large_realizer
-#print axioms FluxionalInversion.eventually_periodic_code_negative_rational
-#print axioms FluxionalInversion.no_positive_eventually_periodic_itinerary
-#print axioms FluxionalInversion.all_branch_iterate_identity
-#print axioms FluxionalInversion.cycle_identity
-#print axioms FluxionalInversion.positive_cycle_valuation
-#print axioms FluxionalInversion.crossing_minimum_bound
-#print axioms FluxionalInversion.orbit_crossing_minimum_bound
-#print axioms FluxionalInversion.nondescending_dichotomy
-#print axioms FluxionalInversion.not_fdc_cases
-#print axioms FluxionalInversion.first_crossing_exists
-#print axioms FluxionalInversion.B_growth_bound
-#print axioms FluxionalInversion.cycle_max_le
-#print axioms FluxionalInversion.cycle_exponent_bound
-#print axioms FluxionalInversion.cycle_exponent_le_17
+/-!
+Project-wide axiom audit.
 
-#print axioms FluxionalInversion.step_bound_d2
-#print axioms FluxionalInversion.step_bound_d3
-#print axioms FluxionalInversion.step_bound_dge4
-#print axioms FluxionalInversion.step_weight_bound
-#print axioms FluxionalInversion.orbitD_ge_two
-#print axioms FluxionalInversion.orbitC_lt_halfPowD
-#print axioms FluxionalInversion.orbit_step_weight_bound
-#print axioms FluxionalInversion.orbit_weight_product_bound
-#print axioms FluxionalInversion.orbit_weight_product_bound_strict
-#print axioms FluxionalInversion.orbit_descent_of_weightProduct_le
-#print axioms FluxionalInversion.orbit_weightProduct_gt_of_nondescending
-#print axioms FluxionalInversion.nondescending_orbit_frequency_bound
+`#audit_project` walks EVERY declaration (private and auxiliary included) defined in a
+`FluxionalInversion.*` module (theorems, definitions, private helpers) and fails
+if any of them depends on an axiom outside the standard whitelist.  This
+catches `sorryAx`, `Lean.ofReduceBool` (from `native_decide`), and any
+user-declared `axiom`, wherever they occur.
+-/
+open Lean Elab Command
 
-#print axioms FluxionalInversion.refined_step
-#print axioms FluxionalInversion.refined_prod_bound
-#print axioms FluxionalInversion.refined_prod_strict
-#print axioms FluxionalInversion.refined_descent
-#print axioms FluxionalInversion.refined_frequency_bound
+elab "#audit_project" : command => do
+  let env ← getEnv
+  let ok : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  let mut bad : Array (Name × Array Name) := #[]
+  for i in [0:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[i]!
+    unless (`FluxionalInversion).isPrefixOf modName do continue
+    for name in env.header.moduleData[i]!.constNames do
+      let axs ← liftCoreM (collectAxioms name)
+      checked := checked + 1
+      let extra := axs.filter (fun a => !ok.contains a)
+      if !extra.isEmpty then bad := bad.push (name, extra)
+  logInfo m!"audited {checked} project declarations"
+  unless bad.isEmpty do
+    for (n, a) in bad do
+      logError m!"{n} depends on non-standard axioms {a}"
+    throwError "axiom audit FAILED: {bad.size} declarations use non-standard axioms"
 
-#print axioms FluxionalInversion.E_residue_fixed
-#print axioms FluxionalInversion.no_finite_memory_potential
-
-#print axioms FluxionalInversion.thirtyfive_fortyeight_domination
-#print axioms FluxionalInversion.B_one_eq
-#print axioms FluxionalInversion.stepK_one
-#print axioms FluxionalInversion.stepL_one
-#print axioms FluxionalInversion.refProd_after_reaches_one
-#print axioms FluxionalInversion.sumD_after_reaches_one
-#print axioms FluxionalInversion.descent_implies_refined_universal_certificate
-#print axioms FluxionalInversion.refined_universal_certificate_implies_descent
-#print axioms FluxionalInversion.refined_universal_certificate_iff_descent
-
-#print axioms FluxionalInversion.orbitStepWeight_one
-#print axioms FluxionalInversion.orbitWeightProduct_after_reaches_one
-#print axioms FluxionalInversion.coarse_universal_certificate_implies_descent
-#print axioms FluxionalInversion.descent_implies_coarse_universal_certificate
-#print axioms FluxionalInversion.coarse_universal_certificate_iff_descent
+#audit_project

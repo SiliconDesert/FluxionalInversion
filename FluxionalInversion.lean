@@ -23,3 +23,5 @@ import FluxionalInversion.CertificateEquivalence
 import FluxionalInversion.RepellerIdentities
 
 import FluxionalInversion.Cylinder
+
+import FluxionalInversion.DensityDescent

@@ -1,4 +1,5 @@
 import Mathlib.RingTheory.Coprime.Lemmas
+import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Tactic.LinearCombination
 import FluxionalInversion.CycleCap
 
@@ -552,5 +553,201 @@ theorem cylinder_single_residue_class
       linarith
     rw [hxeq]
     linear_combination hs
+
+end FluxionalInversion
+
+namespace FluxionalInversion
+
+/-- A residue class has exactly one representative in a complete positive
+modulus block `[0,M)`. -/
+theorem one_residue_in_complete_block
+    (M r : Int)
+    (hM : 0 < M)
+    (hr0 : 0 ≤ r)
+    (hrM : r < M) :
+    ({x ∈ Finset.Ico (0 : Int) M |
+        x ≡ r [ZMOD M]}).card = 1 := by
+  have hrmem :
+      r ∈ {x ∈ Finset.Ico (0 : Int) M |
+        x ≡ r [ZMOD M]} := by
+    simp [hr0, hrM]
+
+  have huniq :
+      ∀ x ∈ {x ∈ Finset.Ico (0 : Int) M |
+        x ≡ r [ZMOD M]}, x = r := by
+    intro x hx
+    simp only [Finset.mem_filter, Finset.mem_Ico] at hx
+    rcases hx with ⟨⟨hx0, hxM⟩, hmod⟩
+    rw [Int.modEq_iff_dvd] at hmod
+    obtain ⟨q, hq⟩ := hmod
+    have hbound1 : -M < x - r := by omega
+    have hbound2 : x - r < M := by omega
+    have hxr : x - r = -(M * q) := by
+      linarith
+    have hq0 : q = 0 := by
+      rw [hxr] at hbound1 hbound2
+      nlinarith
+    rw [hq0] at hq
+    omega
+
+  rw [Finset.card_eq_one]
+  refine ⟨r, ?_⟩
+  apply Finset.ext
+  intro x
+  simp only [Finset.mem_filter, Finset.mem_Ico,
+    Finset.mem_singleton]
+  constructor
+  · intro hx
+    exact huniq x (by
+      simp only [Finset.mem_filter, Finset.mem_Ico]
+      exact hx)
+  · intro hx
+    subst x
+    exact ⟨⟨hr0, hrM⟩, Int.ModEq.refl r⟩
+
+end FluxionalInversion
+
+namespace FluxionalInversion
+
+/-- Every cylinder congruence has a canonical representative in the complete
+block `[0, 2^(D_n+1))`. -/
+theorem cylinder_canonical_representative
+    (w : VWord) (n : Nat) :
+    ∃ r : Int,
+      0 ≤ r ∧
+      r < (2 : Int)^(wD w n + 1) ∧
+      ((2 : Int)^(wD w n + 1) ∣
+        9^n * r + wC w n - 2^(wD w n)) := by
+
+  obtain ⟨a, ha⟩ :=
+    cylinder_residue_exists w n
+
+  let M : Int := (2 : Int)^(wD w n + 1)
+  let r : Int := a % M
+
+  have hM : 0 < M := by
+    dsimp [M]
+    positivity
+
+  have hr0 : 0 ≤ r := by
+    dsimp [r]
+    exact Int.emod_nonneg a hM.ne'
+
+  have hrM : r < M := by
+    dsimp [r]
+    exact Int.emod_lt_of_pos a hM
+
+  refine ⟨r, hr0, hrM, ?_⟩
+
+  have har : M ∣ a - r := by
+    refine ⟨a / M, ?_⟩
+    dsimp [r]
+    have hdivmod := Int.emod_add_mul_ediv a M
+    linarith
+
+  have hmod : M ∣ r - a := by
+    obtain ⟨q, hq⟩ := har
+    refine ⟨-q, ?_⟩
+    linarith
+
+  obtain ⟨q, hq⟩ := hmod
+  obtain ⟨s, hs⟩ := ha
+
+  refine ⟨s + 9^n * q, ?_⟩
+  dsimp [M] at hq ⊢
+  have hre :
+      r = a + (2 : Int)^(wD w n + 1) * q := by
+    linarith
+  rw [hre]
+  linear_combination hs
+
+end FluxionalInversion
+
+namespace FluxionalInversion
+
+/--
+The terminal congruence of a valuation word occupies exactly one element
+of a complete residue block modulo `2^(D_n+1)`.
+-/
+theorem cylinder_complete_block_count
+    (w : VWord) (n : Nat) :
+    ({x ∈ Finset.Ico (0 : Int)
+          ((2 : Int)^(wD w n + 1)) |
+        (2 : Int)^(wD w n + 1) ∣
+          9^n * x + wC w n - 2^(wD w n)}).card = 1 := by
+
+  obtain ⟨r, hr0, hrM, hr⟩ :=
+    cylinder_canonical_representative w n
+
+  let M : Int := (2 : Int)^(wD w n + 1)
+
+  have hM : 0 < M := by
+    dsimp [M]
+    positivity
+
+  have hclass :
+      ∀ x : Int,
+        ((2 : Int)^(wD w n + 1) ∣
+            9^n * x + wC w n - 2^(wD w n))
+          ↔
+        x ≡ r [ZMOD M] := by
+    intro x
+    rw [Int.modEq_iff_dvd]
+    constructor
+    · intro hx
+      have hu :=
+        cylinder_residue_unique w n x r hx hr
+      dsimp [M]
+      simpa only [neg_sub] using (dvd_neg.mpr hu)
+    · intro hx
+      have hx' :
+          (2 : Int)^(wD w n + 1) ∣ x - r := by
+        dsimp [M] at hx
+        simpa only [neg_sub] using (dvd_neg.mpr hx)
+      obtain ⟨q, hq⟩ := hx'
+      obtain ⟨s, hs⟩ := hr
+      refine ⟨s + 9^n*q, ?_⟩
+      have hxeq :
+          x = r +
+            (2 : Int)^(wD w n + 1) * q := by
+        linarith
+      rw [hxeq]
+      linear_combination hs
+
+  have hcount :=
+    one_residue_in_complete_block
+      M r hM hr0 hrM
+
+  dsimp [M] at hcount
+  have hfin :
+      {x ∈ Finset.Ico (0 : Int)
+          ((2 : Int)^(wD w n + 1)) |
+        (2 : Int)^(wD w n + 1) ∣
+          9^n * x + wC w n - 2^(wD w n)}
+        =
+      {x ∈ Finset.Ico (0 : Int)
+          ((2 : Int)^(wD w n + 1)) |
+        x ≡ r [ZMOD (2 : Int)^(wD w n + 1)]} := by
+    apply Finset.filter_congr
+    intro x hx
+    exact hclass x
+
+  rw [hfin]
+  exact hcount
+
+end FluxionalInversion
+
+namespace FluxionalInversion
+
+/-- The power-of-two modulus weight of a valuation word factors exactly
+over its individual `(k,l)` pairs. -/
+theorem cylinder_weight_factorization
+    (w : VWord) (n : Nat) :
+    (2 : Nat)^(wD w n)
+      =
+    ∏ j ∈ Finset.range n,
+      2^((w j).1 + (w j).2) := by
+  unfold wD sumD wd
+  rw [Finset.prod_pow_eq_pow_sum]
 
 end FluxionalInversion
